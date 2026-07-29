@@ -20,6 +20,7 @@ android {
         buildConfigField("String", "API_BASE_URL", "\"http://localhost:8080/\"")
         // 腾讯地图 Key
         buildConfigField("String", "TENCENT_MAP_KEY", "\"YOUR_TENCENT_MAP_KEY\"")
+
     }
 
     buildTypes {
