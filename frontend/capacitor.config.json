@@ -1,0 +1,8 @@
+{
+  "appId": "com.gdpt.huantu",
+  "appName": "寰途",
+  "webDir": "dist-app",
+  "server": {
+    "androidScheme": "http"
+  }
+}

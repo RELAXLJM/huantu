@@ -23,6 +23,27 @@
 **/.env.local
 **/.env.*.local
 
+# ============ 敏感配置（含密钥，禁止提交） ============
+**/application.yml
+**/application-dev.yml
+**/application-prod.yml
+**/.env
+**/.env.local
+**/.env.*.local
+
+# ============ 数据与上传文件（禁止提交） ============
+dump.rdb
+*.rdb
+**/uploads/
+**/sql/backup/
+
+# ============ 构建产物与本地工具 ============
+**/dist-app/
+backend/.maven/
+
+# ============ WorkBuddy 本地数据 ============
+.workbuddy/
+
 # ============ 通用 ============
 .DS_Store
 Thumbs.db

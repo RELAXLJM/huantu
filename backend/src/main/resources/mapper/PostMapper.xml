@@ -44,12 +44,24 @@
         LIMIT #{offset}, #{limit}
     </select>
 
+    <select id="findDrafts" resultMap="postMap">
+        SELECT * FROM `post`
+        WHERE author_id = #{userId} AND status = 3
+        ORDER BY updated_at DESC
+    </select>
+
     <update id="updateById">
         UPDATE `post`
         <set>
             <if test="title != null">title = #{title},</if>
             <if test="content != null">content = #{content},</if>
+            <if test="images != null">images = #{images},</if>
+            <if test="city != null">city = #{city},</if>
+            <if test="cityCode != null">city_code = #{cityCode},</if>
+            <if test="locationTag != null">location_tag = #{locationTag},</if>
+            <if test="isLocalAuth != null">is_local_auth = #{isLocalAuth},</if>
             <if test="status != null">status = #{status},</if>
+            updated_at = NOW()
         </set>
         WHERE id = #{id}
     </update>
@@ -67,5 +79,52 @@
     <select id="countAll" resultType="int">
         SELECT COUNT(*) FROM `post`
     </select>
+
+    <select id="countByMonth" resultType="map">
+        SELECT DATE_FORMAT(created_at, '%Y-%m') AS month, COUNT(*) AS cnt
+        FROM `post` GROUP BY month ORDER BY month
+    </select>
+
+    <!-- ==================== 管理端审核 ==================== -->
+
+    <select id="findPageAdmin" resultType="map">
+        SELECT p.id, p.title, p.content, p.images, p.city, p.city_code AS cityCode,
+               p.location_tag AS locationTag, p.is_local_auth AS isLocalAuth,
+               p.scenic_id AS scenicId, p.video_url AS videoUrl,
+               p.status, p.like_count AS likeCount,
+               p.collect_count AS collectCount, p.useful_count AS usefulCount,
+               DATE_FORMAT(p.created_at, '%Y-%m-%d %H:%i:%s') AS createdAt,
+               p.author_id AS authorId,
+               IFNULL(u.nickname, '-') AS authorNickname,
+               u.avatar_url AS authorAvatar
+        FROM `post` p
+        LEFT JOIN `user` u ON u.id = p.author_id
+        WHERE p.status != 3
+        <if test="statusList != null and statusList.size() > 0">
+            AND p.status IN
+            <foreach collection="statusList" item="s" open="(" separator="," close=")">#{s}</foreach>
+        </if>
+        ORDER BY p.created_at DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="countPageAdmin" resultType="int">
+        SELECT COUNT(*) FROM `post`
+        WHERE status != 3
+        <if test="statusList != null and statusList.size() > 0">
+            AND status IN
+            <foreach collection="statusList" item="s" open="(" separator="," close=")">#{s}</foreach>
+        </if>
+    </select>
+
+    <update id="approve">
+        UPDATE `post` SET status = 0, updated_at = NOW()
+        WHERE id = #{id} AND status = 1
+    </update>
+
+    <update id="reject">
+        UPDATE `post` SET status = 2, updated_at = NOW()
+        WHERE id = #{id} AND status = 1
+    </update>
 
 </mapper>

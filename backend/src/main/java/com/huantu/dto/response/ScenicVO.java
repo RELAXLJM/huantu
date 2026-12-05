@@ -12,10 +12,12 @@ public class ScenicVO {
     private Double latitude;
     private String address;
     private String city;
+    private String cityCode;
     private Double rating;
     private String images;
     private String openTime;
     private String priceInfo;
+    private String tel;
     private String tag;
 
     public Long getId() {
@@ -74,6 +76,14 @@ public class ScenicVO {
         this.city = city;
     }
 
+    public String getCityCode() {
+        return cityCode;
+    }
+
+    public void setCityCode(String cityCode) {
+        this.cityCode = cityCode;
+    }
+
     public Double getRating() {
         return rating;
     }
@@ -104,6 +114,14 @@ public class ScenicVO {
 
     public void setPriceInfo(String priceInfo) {
         this.priceInfo = priceInfo;
+    }
+
+    public String getTel() {
+        return tel;
+    }
+
+    public void setTel(String tel) {
+        this.tel = tel;
     }
 
     public String getTag() {

@@ -11,6 +11,7 @@ public class UserVO {
     private String phone;       // 脱敏显示：138****1234
     private String city;
     private String bio;
+    private Integer role;        // 角色：0游客 1管理员
     private String createdAt;
 
     // 统计信息
@@ -64,6 +65,14 @@ public class UserVO {
 
     public void setBio(String bio) {
         this.bio = bio;
+    }
+
+    public Integer getRole() {
+        return role;
+    }
+
+    public void setRole(Integer role) {
+        this.role = role;
     }
 
     public String getCreatedAt() {

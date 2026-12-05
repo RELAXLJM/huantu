@@ -20,6 +20,7 @@ public enum ResultCode {
     SMS_CODE_ERROR(1004, "验证码错误"),
     SMS_CODE_EXPIRED(1005, "验证码已过期"),
     SESSION_EXPIRED(1006, "会话已过期，请重新登录"),
+    NICKNAME_ALREADY_EXISTS(1007, "该用户名已被使用"),
 
     ROUTE_NOT_FOUND(2001, "路线不存在"),
     ROUTE_PERMISSION_DENIED(2002, "无权操作此路线"),

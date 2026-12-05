@@ -1,6 +1,7 @@
 package com.huantu.controller;
 
 import com.huantu.common.Result;
+import com.huantu.common.ResultCode;
 import com.huantu.dto.response.ScenicVO;
 import com.huantu.service.AmapService.WeatherInfo;
 import com.huantu.service.ExploreService;
@@ -61,6 +62,18 @@ public class ExploreController {
                                           @RequestParam(required = false) String poiType) {
         List<ScenicVO> list = exploreService.search(cityCode, keyword, poiType);
         return Result.success(list);
+    }
+
+    /**
+     * 景点详情
+     */
+    @GetMapping("/scenic/{id}")
+    public Result<ScenicVO> scenicDetail(@PathVariable Long id) {
+        ScenicVO vo = exploreService.getById(id);
+        if (vo == null) {
+            return Result.error(ResultCode.NOT_FOUND, "景点不存在");
+        }
+        return Result.success(vo);
     }
 
     /**

@@ -26,6 +26,10 @@ public class PostPublishRequest {
 
     private Long scenicId;          // 关联景点ID
 
+    private Long id;                // 草稿ID（编辑已有草稿时传，新建不传）
+
+    private Integer draft;          // 1=存草稿，0/空=直接发布
+
     public String getContent() { return content; }
     public void setContent(String content) { this.content = content; }
 
@@ -49,4 +53,10 @@ public class PostPublishRequest {
 
     public Long getScenicId() { return scenicId; }
     public void setScenicId(Long scenicId) { this.scenicId = scenicId; }
+
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+
+    public Integer getDraft() { return draft; }
+    public void setDraft(Integer draft) { this.draft = draft; }
 }

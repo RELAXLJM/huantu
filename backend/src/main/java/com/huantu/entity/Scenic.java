@@ -19,6 +19,7 @@ public class Scenic {
     private String images;          // JSON数组
     private String openTime;
     private String priceInfo;
+    private String tel;
     private String tag;
     private LocalDateTime createdAt;
 
@@ -118,6 +119,14 @@ public class Scenic {
 
     public void setPriceInfo(String priceInfo) {
         this.priceInfo = priceInfo;
+    }
+
+    public String getTel() {
+        return tel;
+    }
+
+    public void setTel(String tel) {
+        this.tel = tel;
     }
 
     public String getTag() {

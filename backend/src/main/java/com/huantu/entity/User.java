@@ -16,6 +16,7 @@ public class User {
     private String city;
     private String bio;
     private Integer status;
+    private Integer role;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
@@ -91,6 +92,14 @@ public class User {
 
     public void setStatus(Integer status) {
         this.status = status;
+    }
+
+    public Integer getRole() {
+        return role;
+    }
+
+    public void setRole(Integer role) {
+        this.role = role;
     }
 
     public LocalDateTime getCreatedAt() {

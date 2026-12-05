@@ -1,0 +1,85 @@
+/* ============================================================
+   寰途 · 全局样式与设计变量
+   ============================================================ */
+
+/* 霞鹜文楷（LXGW WenKai）— 开源可商用楷体，笔画带手写笔锋 */
+@import url('https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.css');
+
+:root {
+  /* 主题色：青蓝 */
+  --el-color-primary: #068fa5;
+  --el-color-primary-light-3: #38a5b6;
+  --el-color-primary-light-5: #66bac7;
+  --el-color-primary-light-7: #9cd2db;
+  --el-color-primary-light-8: #b7e0e6;
+  --el-color-primary-light-9: #d8eef1;
+  --el-color-primary-dark-2: #057485;
+
+  --ht-ink: #212012;
+  --ht-muted: #61605c;
+  --ht-line: #e7e7e2;
+  --ht-bg: #f7f8f6;
+
+  /* 书法字体（笔锋标题/logo） */
+  --ht-font-brush: 'LXGW WenKai', 'STKaiti', 'KaiTi', '楷体', serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body, #app {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  color: var(--ht-ink);
+  background: var(--ht-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+a { text-decoration: none; color: inherit; }
+
+/* 书法标题通用类 */
+.ht-brush {
+  font-family: var(--ht-font-brush);
+  letter-spacing: 0.04em;
+}
+
+/* 通用页面容器 */
+.page {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 24px 20px 48px;
+}
+
+/* 区块标题 */
+.section-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 通用卡片 */
+.ht-card {
+  background: #f7f8f6;
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+}
+
+/* 场景卡片网格 */
+.ht-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.muted { color: var(--ht-muted); }
+.mt-16 { margin-top: 16px; }
+.mb-16 { margin-bottom: 16px; }

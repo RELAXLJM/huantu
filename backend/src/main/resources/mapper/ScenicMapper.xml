@@ -16,6 +16,7 @@
         <result property="images" column="images"/>
         <result property="openTime" column="open_time"/>
         <result property="priceInfo" column="price_info"/>
+        <result property="tel" column="tel"/>
         <result property="tag" column="tag"/>
         <result property="createdAt" column="created_at"/>
     </resultMap>
@@ -40,6 +41,19 @@
         LIMIT 20
     </select>
 
+    <select id="findByCity" resultMap="scenicMap">
+        SELECT * FROM `scenic`
+        WHERE REPLACE(IFNULL(city, ''), '市', '') = REPLACE(IFNULL(#{city}, ''), '市', '')
+        <if test="poiType != null and poiType != ''">
+            AND poi_type = #{poiType}
+        </if>
+        <if test="tag != null and tag != ''">
+            AND tag LIKE CONCAT('%', #{tag}, '%')
+        </if>
+        ORDER BY IFNULL(rating, 0) DESC, id ASC
+        LIMIT #{limit}
+    </select>
+
     <select id="findByIds" resultMap="scenicMap">
         SELECT * FROM `scenic`
         WHERE id IN
@@ -50,19 +64,19 @@
 
     <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
         INSERT INTO `scenic` (name, poi_type, longitude, latitude, address, city,
-                              city_code, rating, images, open_time, price_info, tag, created_at)
+                              city_code, rating, images, open_time, price_info, tel, tag, created_at)
         VALUES (#{name}, #{poiType}, #{longitude}, #{latitude}, #{address}, #{city},
-                #{cityCode}, #{rating}, #{images}, #{openTime}, #{priceInfo}, #{tag}, NOW())
+                #{cityCode}, #{rating}, #{images}, #{openTime}, #{priceInfo}, #{tel}, #{tag}, NOW())
     </insert>
 
     <insert id="insertBatch" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
         INSERT INTO `scenic` (name, poi_type, longitude, latitude, address, city,
-                              city_code, rating, images, open_time, price_info, tag, created_at)
+                              city_code, rating, images, open_time, price_info, tel, tag, created_at)
         VALUES
         <foreach collection="list" item="item" separator=",">
             (#{item.name}, #{item.poiType}, #{item.longitude}, #{item.latitude},
              #{item.address}, #{item.city}, #{item.cityCode}, #{item.rating},
-             #{item.images}, #{item.openTime}, #{item.priceInfo}, #{item.tag}, NOW())
+             #{item.images}, #{item.openTime}, #{item.priceInfo}, #{item.tel}, #{item.tag}, NOW())
         </foreach>
     </insert>
 
@@ -72,6 +86,29 @@
 
     <select id="countAll" resultType="int">
         SELECT COUNT(*) FROM `scenic`
+    </select>
+
+    <select id="countByCity" resultType="map">
+        SELECT city AS name, COUNT(*) AS value FROM `scenic`
+        WHERE city IS NOT NULL AND city != ''
+        GROUP BY city
+        ORDER BY value DESC, name ASC
+    </select>
+
+    <select id="countByType" resultType="map">
+        SELECT poi_type AS name, COUNT(*) AS value FROM `scenic`
+        WHERE poi_type IS NOT NULL AND poi_type != ''
+        GROUP BY poi_type
+        ORDER BY value DESC, name ASC
+    </select>
+
+    <select id="adminList" resultMap="scenicMap">
+        SELECT * FROM `scenic`
+        WHERE 1 = 1
+        <if test="keyword != null and keyword != ''">
+            AND (name LIKE CONCAT('%', #{keyword}, '%') OR city LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        ORDER BY id ASC
     </select>
 
 </mapper>

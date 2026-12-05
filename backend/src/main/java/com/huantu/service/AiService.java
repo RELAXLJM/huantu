@@ -92,13 +92,13 @@ public class AiService {
             }
         }
 
-        // 批量存入数据库（忽略重复）
+        // 入库去重：跳过数据库中已存在的景点 + 批内去重，避免重复
         if (!allScenics.isEmpty()) {
             try {
-                scenicMapper.insertBatch(allScenics);
-                log.info("从高德API拉取并保存了{}个景点到 {}", allScenics.size(), city);
+                int inserted = insertDedup(allScenics, city);
+                log.info("从腾讯地图拉取{}个景点，去重后新增{}个到 {}", allScenics.size(), inserted, city);
             } catch (Exception e) {
-                log.error("保存高德景点失败（可能重复）: {}", e.getMessage());
+                log.error("保存腾讯地图景点失败: {}", e.getMessage());
             }
         }
 
@@ -107,14 +107,48 @@ public class AiService {
 
     // ==================== 内部方法 ====================
 
-    /** 本地搜索 */
+    /**
+     * 去重后入库：跳过数据库中已存在的景点（按 name+city 去重）以及批内重复的
+     * 返回实际新增的条数
+     */
+    private int insertDedup(List<Scenic> scenics, String city) {
+        Set<String> seen = new HashSet<>();
+        // 先收集该城市数据库中已有的景点，作为去重基准
+        try {
+            List<Scenic> existing = scenicMapper.findByCity(city, null, null, 100000);
+            for (Scenic s : existing) {
+                seen.add(dedupKey(s.getName(), s.getCity()));
+            }
+        } catch (Exception e) {
+            log.warn("查询已有景点失败，仅做批内去重: {}", e.getMessage());
+        }
+
+        List<Scenic> toInsert = new ArrayList<>();
+        for (Scenic s : scenics) {
+            if (seen.add(dedupKey(s.getName(), s.getCity()))) {
+                toInsert.add(s);
+            }
+        }
+        if (!toInsert.isEmpty()) {
+            scenicMapper.insertBatch(toInsert);
+        }
+        return toInsert.size();
+    }
+
+    /** 去重键：name + 规范化后的 city（忽略"市"后缀差异） */
+    private String dedupKey(String name, String city) {
+        String n = name == null ? "" : name.trim();
+        String c = city == null ? "" : city.trim().replace("市", "");
+        return n + "@" + c;
+    }
+
+    /** 本地搜索：按城市精确匹配（忽略"市"后缀差异），避免名称模糊匹配导致跨城市串台 */
     private List<Scenic> searchLocal(String destination) {
-        List<Scenic> scenics = scenicMapper.search(null, null, destination);
+        // 优先按城市精确匹配，杜绝"北京"命中广州"北京路步行街"这类串台问题
+        List<Scenic> scenics = scenicMapper.findByCity(destination, null, null, 100);
         if (scenics.isEmpty()) {
-            scenics = scenicMapper.search(null, null, null);
-            scenics = scenics.stream()
-                    .filter(s -> s.getCity() != null && s.getCity().contains(destination))
-                    .collect(Collectors.toList());
+            // 兜底：非标准城市名时退化为关键字匹配（仅作补充，仍可能串台）
+            scenics = scenicMapper.search(null, null, destination);
         }
         return scenics;
     }

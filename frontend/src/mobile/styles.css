@@ -1,0 +1,38 @@
+:root {
+  --ht-primary: #068fa5;
+  --ht-ink: #212012;
+  --ht-muted: #61605c;
+  --ht-bg: #f7f8f6;
+}
+
+* { box-sizing: border-box; }
+
+html, body, #app {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  color: var(--ht-ink);
+  background: var(--ht-bg);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+a { text-decoration: none; color: inherit; }
+
+/* 页面容器：底部预留 TabBar + 安全区（手势条）空间 */
+.page {
+  padding: 12px 12px calc(64px + env(safe-area-inset-bottom));
+  min-height: 100vh;
+}
+
+/* 路由切换动画（淡入 + 轻微位移） */
+.page-enter-active, .page-leave-active { transition: opacity 0.18s ease, transform 0.18s ease; }
+.page-enter-from { opacity: 0; transform: translateX(12px); }
+.page-leave-to { opacity: 0; transform: translateX(-12px); }
+
+/* 封面图 */
+.cover-img { width: 100%; height: 100%; object-fit: cover; display: block; }

@@ -65,4 +65,29 @@
         SELECT COUNT(*) FROM `route`
     </select>
 
+    <select id="countByMonth" resultType="map">
+        SELECT DATE_FORMAT(created_at, '%Y-%m') AS month, COUNT(*) AS cnt
+        FROM `route` GROUP BY month ORDER BY month
+    </select>
+
+    <select id="findPageAdmin" resultType="map">
+        SELECT r.id, r.title, r.destination, r.days,
+               r.total_duration AS totalDuration, r.status,
+               IFNULL(u.nickname, '-') AS userName,
+               DATE_FORMAT(r.created_at, '%Y-%m-%d %H:%i') AS createdAt
+        FROM `route` r LEFT JOIN `user` u ON u.id = r.user_id
+        <if test="keyword != null and keyword != ''">
+            WHERE r.title LIKE CONCAT('%', #{keyword}, '%') OR r.destination LIKE CONCAT('%', #{keyword}, '%')
+        </if>
+        ORDER BY r.id ASC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countAdmin" resultType="int">
+        SELECT COUNT(*) FROM `route` r
+        <if test="keyword != null and keyword != ''">
+            WHERE r.title LIKE CONCAT('%', #{keyword}, '%') OR r.destination LIKE CONCAT('%', #{keyword}, '%')
+        </if>
+    </select>
+
 </mapper>

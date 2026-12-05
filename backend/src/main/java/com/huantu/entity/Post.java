@@ -18,7 +18,7 @@ public class Post {
     private String locationTag;
     private Integer isLocalAuth;    // 0否 1是
     private Long scenicId;
-    private Integer status;         // 0正常 1审核中 2下架
+    private Integer status;         // 0正常 1审核中 2下架 3草稿
     private Integer likeCount;
     private Integer collectCount;
     private Integer usefulCount;

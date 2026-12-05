@@ -24,6 +24,7 @@ public class PostVO {
     private Integer collectCount;
     private Integer usefulCount;
     private String createdAt;
+    private String updatedAt;
 
     // 当前用户是否已点赞/收藏
     private Boolean liked;
@@ -85,6 +86,9 @@ public class PostVO {
 
     public String getCreatedAt() { return createdAt; }
     public void setCreatedAt(String createdAt) { this.createdAt = createdAt; }
+
+    public String getUpdatedAt() { return updatedAt; }
+    public void setUpdatedAt(String updatedAt) { this.updatedAt = updatedAt; }
 
     public Boolean getLiked() { return liked; }
     public void setLiked(Boolean liked) { this.liked = liked; }

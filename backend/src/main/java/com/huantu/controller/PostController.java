@@ -47,6 +47,35 @@ public class PostController {
     }
 
     /**
+     * 我的草稿列表（需登录）
+     */
+    @GetMapping("/drafts")
+    public Result<List<PostVO>> drafts(HttpServletRequest request) {
+        Long userId = getUserId(request);
+        return Result.success(postService.getDrafts(userId));
+    }
+
+    /**
+     * 删除草稿
+     */
+    @DeleteMapping("/draft/{id}")
+    public Result<Void> deleteDraft(HttpServletRequest request, @PathVariable Long id) {
+        Long userId = getUserId(request);
+        postService.deleteDraft(userId, id);
+        return Result.success("草稿已删除", null);
+    }
+
+    /**
+     * 删除帖子（仅发布者本人）
+     */
+    @DeleteMapping("/{id}")
+    public Result<Void> deletePost(HttpServletRequest request, @PathVariable Long id) {
+        Long userId = getUserId(request);
+        postService.deletePost(userId, id);
+        return Result.success("帖子已删除", null);
+    }
+
+    /**
      * 帖子详情
      */
     @GetMapping("/{id}")

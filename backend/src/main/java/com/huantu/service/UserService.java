@@ -15,6 +15,8 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
@@ -48,12 +50,18 @@ public class UserService {
             throw new BusinessException(ResultCode.PHONE_ALREADY_REGISTERED);
         }
 
+        // 1.1 检查用户名是否已被使用
+        if (req.getNickname() != null && userMapper.findByNickname(req.getNickname().trim()) != null) {
+            throw new BusinessException(ResultCode.NICKNAME_ALREADY_EXISTS);
+        }
+
         // 2. 创建用户
         User user = new User();
-        user.setNickname(req.getNickname());
+        user.setNickname(req.getNickname() == null ? null : req.getNickname().trim());
         user.setPhone(req.getPhone());
         user.setPasswordHash(passwordEncoder.encode(req.getPassword()));
         user.setStatus(1);
+        user.setRole(0);
 
         int rows = userMapper.insert(user);
         if (rows <= 0) {
@@ -65,9 +73,28 @@ public class UserService {
     }
 
     /**
-     * 用户登录，返回 sessionId
+     * 用户登录，返回 sessionId 及用户基本信息
      */
-    public String login(LoginRequest req) {
+    public Map<String, Object> login(LoginRequest req) {
+        User user = authenticate(req);
+        return buildLoginResult(user);
+    }
+
+    /**
+     * 管理员登录（仅允许 role=1 的账号）
+     */
+    public Map<String, Object> adminLogin(LoginRequest req) {
+        User user = authenticate(req);
+        if (user.getRole() == null || user.getRole() != 1) {
+            throw new BusinessException(ResultCode.FORBIDDEN, "非管理员账号");
+        }
+        return buildLoginResult(user);
+    }
+
+    /**
+     * 校验账号密码与状态，返回用户
+     */
+    private User authenticate(LoginRequest req) {
         // 1. 查询用户
         User user = userMapper.findByPhone(req.getPhone());
         if (user == null) {
@@ -80,17 +107,31 @@ public class UserService {
         }
 
         // 3. 检查用户状态
-        if (user.getStatus() == 0) {
+        if (user.getStatus() != null && user.getStatus() == 0) {
             throw new BusinessException(ResultCode.FORBIDDEN, "账号已被禁用");
         }
 
-        // 4. 生成 sessionId 存入 Redis（7天有效）
+        return user;
+    }
+
+    /**
+     * 生成 session 并返回登录结果
+     */
+    private Map<String, Object> buildLoginResult(User user) {
         String sessionId = UUID.randomUUID().toString().replace("-", "");
         String sessionKey = "session:" + sessionId;
         redisTemplate.opsForValue().set(sessionKey, user.getId(), 7, TimeUnit.DAYS);
 
-        log.info("用户登录: phone={}, sessionId={}", maskPhone(req.getPhone()), sessionId);
-        return sessionId;
+        log.info("用户登录: phone={}, id={}", maskPhone(user.getPhone()), user.getId());
+
+        Map<String, Object> data = new HashMap<>();
+        data.put("sessionId", sessionId);
+        data.put("id", user.getId());
+        data.put("nickname", user.getNickname());
+        data.put("avatarUrl", user.getAvatarUrl());
+        data.put("phone", maskPhone(user.getPhone()));
+        data.put("role", user.getRole() == null ? 0 : user.getRole());
+        return data;
     }
 
     /**
@@ -126,6 +167,14 @@ public class UserService {
      * 修改个人信息
      */
     public UserVO updateProfile(Long userId, String nickname, String avatarUrl, String city, String bio) {
+        // 用户名唯一校验（排除自己）
+        if (nickname != null && !nickname.trim().isEmpty()) {
+            User exist = userMapper.findByNickname(nickname.trim());
+            if (exist != null && !exist.getId().equals(userId)) {
+                throw new BusinessException(ResultCode.NICKNAME_ALREADY_EXISTS);
+            }
+        }
+
         User user = new User();
         user.setId(userId);
         user.setNickname(nickname);
@@ -148,6 +197,7 @@ public class UserService {
         vo.setPhone(maskPhone(user.getPhone()));
         vo.setCity(user.getCity());
         vo.setBio(user.getBio());
+        vo.setRole(user.getRole());
         if (user.getCreatedAt() != null) {
             vo.setCreatedAt(user.getCreatedAt().format(DTF));
         }

@@ -10,7 +10,6 @@ import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.HashMap;
 import java.util.Map;
 
 /**
@@ -36,10 +35,8 @@ public class UserController {
      * 登录
      */
     @PostMapping("/login")
-    public Result<Map<String, String>> login(@Valid @RequestBody LoginRequest req) {
-        String sessionId = userService.login(req);
-        Map<String, String> data = new HashMap<>();
-        data.put("sessionId", sessionId);
+    public Result<Map<String, Object>> login(@Valid @RequestBody LoginRequest req) {
+        Map<String, Object> data = userService.login(req);
         return Result.success("登录成功", data);
     }
 

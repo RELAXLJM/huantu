@@ -27,6 +27,7 @@ CREATE TABLE `user` (
     `city`          VARCHAR(50)     DEFAULT NULL             COMMENT '所在城市',
     `bio`           VARCHAR(200)    DEFAULT NULL             COMMENT '个人简介',
     `status`        TINYINT         NOT NULL DEFAULT 1       COMMENT '状态：1正常 0禁用',
+    `role`          TINYINT         NOT NULL DEFAULT 0       COMMENT '角色：0游客 1管理员',
     `created_at`    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '注册时间',
     `updated_at`    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
     PRIMARY KEY (`id`),
@@ -180,6 +181,22 @@ CREATE TABLE `favorite` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='收藏表';
 
 
+-- 2.9 开发者信息表（单例，id 恒为 1）
+DROP TABLE IF EXISTS `developer_profile`;
+CREATE TABLE `developer_profile` (
+    `id`          BIGINT        NOT NULL                 COMMENT '固定为 1',
+    `name`        VARCHAR(50)   DEFAULT NULL             COMMENT '开发者姓名',
+    `email`       VARCHAR(100)  DEFAULT NULL             COMMENT '邮箱',
+    `title`       VARCHAR(100)  DEFAULT NULL             COMMENT '一句话头衔（如：全栈开发者 / 旅行爱好者）',
+    `intro`       VARCHAR(500)  DEFAULT NULL             COMMENT '个人介绍',
+    `avatar_url`  VARCHAR(500)  DEFAULT NULL             COMMENT '头像URL',
+    `background_images` JSON    DEFAULT NULL             COMMENT '背景图列表（JSON数组，存图片URL）',
+    `created_at`  DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `updated_at`  DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='开发者信息表';
+
+
 -- ============================================================
 -- 3. 初始化数据（可选）
 -- ============================================================
@@ -194,3 +211,8 @@ INSERT INTO `scenic` (`name`, `poi_type`, `longitude`, `latitude`, `address`, `c
 ('深圳湾公园', 'scenic', 113.9517, 22.5156, '深圳市南山区望海路', '深圳', '440300', 4.5, '海滨,骑行,日落'),
 ('世界之窗', 'scenic', 113.9711, 22.5348, '深圳市南山区深南大道9037号', '深圳', '440300', 4.3, '主题公园,地标,亲子'),
 ('东门老街', 'food', 114.1215, 22.5470, '深圳市罗湖区东门', '深圳', '440300', 4.1, '美食,购物,老街区');
+
+-- 初始化开发者信息（占位数据，管理员可在个人中心修改）
+INSERT INTO `developer_profile` (`id`, `name`, `email`, `title`, `intro`) VALUES
+(1, '寰途开发者', 'developer@huantu.com', '全栈开发者 · 旅行爱好者',
+ '你好，我是寰途的开发者。我热爱旅行，也热爱用代码把旅途中的美好装进这款应用。');

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.huantu.mapper.DeveloperProfileMapper">
+
+    <resultMap id="devMap" type="com.huantu.entity.DeveloperProfile">
+        <id property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="email" column="email"/>
+        <result property="title" column="title"/>
+        <result property="intro" column="intro"/>
+        <result property="avatarUrl" column="avatar_url"/>
+        <result property="backgroundImages" column="background_images"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <select id="findById" resultMap="devMap">
+        SELECT * FROM `developer_profile` WHERE id = #{id}
+    </select>
+
+    <insert id="insert">
+        INSERT INTO `developer_profile` (id, name, email, title, intro, avatar_url, background_images, created_at, updated_at)
+        VALUES (#{id}, #{name}, #{email}, #{title}, #{intro}, #{avatarUrl}, #{backgroundImages}, NOW(), NOW())
+    </insert>
+
+    <update id="update">
+        UPDATE `developer_profile`
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="email != null">email = #{email},</if>
+            <if test="title != null">title = #{title},</if>
+            <if test="intro != null">intro = #{intro},</if>
+            <if test="avatarUrl != null">avatar_url = #{avatarUrl},</if>
+            <if test="backgroundImages != null">background_images = #{backgroundImages},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+</mapper>

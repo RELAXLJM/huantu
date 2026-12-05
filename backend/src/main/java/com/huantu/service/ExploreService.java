@@ -31,13 +31,10 @@ public class ExploreService {
      */
     public List<ScenicVO> getNearby(String city, Integer limit) {
         if (limit == null || limit <= 0) limit = 10;
-        List<Scenic> scenics = scenicMapper.search(null, null, city);
+        // 按城市精确匹配（此前用关键字模糊搜索，导致"北京"会命中广州的"北京路步行街"）
+        List<Scenic> scenics = scenicMapper.findByCity(city, null, null, limit);
         return scenics.stream()
-                .sorted((a, b) -> {
-                    Double ra = a.getRating() != null ? a.getRating() : 0;
-                    Double rb = b.getRating() != null ? b.getRating() : 0;
-                    return rb.compareTo(ra);
-                })
+                .sorted(enrichedFirst())
                 .limit(limit)
                 .map(this::toVO)
                 .collect(Collectors.toList());
@@ -56,17 +53,10 @@ public class ExploreService {
     public List<ScenicVO> getRankings(String city, String tag, Integer limit) {
         if (limit == null || limit <= 0) limit = 5;
 
-        List<Scenic> scenics = scenicMapper.search(null, null, city);
+        // 按城市精确匹配 + 标签过滤
+        List<Scenic> scenics = scenicMapper.findByCity(city, null, tag, limit);
         return scenics.stream()
-                .filter(s -> {
-                    if (tag == null || tag.isEmpty()) return true;
-                    return s.getTag() != null && s.getTag().contains(tag);
-                })
-                .sorted((a, b) -> {
-                    Double ra = a.getRating() != null ? a.getRating() : 0;
-                    Double rb = b.getRating() != null ? b.getRating() : 0;
-                    return rb.compareTo(ra);
-                })
+                .sorted(enrichedFirst())
                 .limit(limit)
                 .map(this::toVO)
                 .collect(Collectors.toList());
@@ -86,6 +76,14 @@ public class ExploreService {
     }
 
     /**
+     * 景点详情
+     */
+    public ScenicVO getById(Long id) {
+        Scenic s = scenicMapper.findById(id);
+        return s == null ? null : toVO(s);
+    }
+
+    /**
      * 基于GPS的周边热门景点
      */
     public List<ScenicVO> getNearbyByGps(double lng, double lat, Integer limit) {
@@ -95,6 +93,28 @@ public class ExploreService {
                 .limit(limit)
                 .map(this::poiToVO)
                 .collect(Collectors.toList());
+    }
+
+    /**
+     * 富化完整度排序：图片/评分/标签/电话越完整越靠前，其次按评分降序
+     */
+    private java.util.Comparator<Scenic> enrichedFirst() {
+        return (a, b) -> {
+            int c = Integer.compare(enrichedScore(b), enrichedScore(a));
+            if (c != 0) return c;
+            double ra = a.getRating() != null ? a.getRating() : 0;
+            double rb = b.getRating() != null ? b.getRating() : 0;
+            return Double.compare(rb, ra);
+        };
+    }
+
+    private int enrichedScore(Scenic s) {
+        int score = 0;
+        if (s.getImages() != null && !s.getImages().isEmpty()) score++;
+        if (s.getRating() != null && s.getRating() > 0) score++;
+        if (s.getTag() != null && !s.getTag().isEmpty()) score++;
+        if (s.getTel() != null && !s.getTel().isEmpty()) score++;
+        return score;
     }
 
     private ScenicVO poiToVO(AmapService.PoiInfo poi) {
@@ -119,10 +139,12 @@ public class ExploreService {
         vo.setLatitude(s.getLatitude());
         vo.setAddress(s.getAddress());
         vo.setCity(s.getCity());
+        vo.setCityCode(s.getCityCode());
         vo.setRating(s.getRating());
         vo.setImages(s.getImages());
         vo.setOpenTime(s.getOpenTime());
         vo.setPriceInfo(s.getPriceInfo());
+        vo.setTel(s.getTel());
         vo.setTag(s.getTag());
         return vo;
     }

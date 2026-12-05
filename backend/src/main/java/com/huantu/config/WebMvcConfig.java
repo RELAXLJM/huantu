@@ -30,6 +30,16 @@ public class WebMvcConfig implements WebMvcConfigurer {
     }
 
     /**
+     * 静态资源映射：上传的图片可通过 /uploads/** 访问
+     */
+    @Override
+    public void addResourceHandlers(org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry registry) {
+        String absolute = new java.io.File("uploads").getAbsolutePath();
+        registry.addResourceHandler("/uploads/**")
+                .addResourceLocations("file:" + absolute + "/");
+    }
+
+    /**
      * 拦截器配置
      */
     @Override
@@ -39,6 +49,7 @@ public class WebMvcConfig implements WebMvcConfigurer {
                 .excludePathPatterns(
                         "/api/user/register",
                         "/api/user/login",
+                        "/api/admin/login",
                         "/api/common/sms/send",
                         "/api/common/sync-scenic",
                         "/api/explore/**"

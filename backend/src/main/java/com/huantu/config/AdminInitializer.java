@@ -29,8 +29,16 @@ public class AdminInitializer implements CommandLineRunner {
             admin.setNickname("管理员");
             admin.setPasswordHash(new BCryptPasswordEncoder().encode("123456"));
             admin.setStatus(1);
+            admin.setRole(1);
             userMapper.insert(admin);
             log.info("管理员账号已创建: admin / 123456");
+        } else if (exist.getRole() == null || exist.getRole() != 1) {
+            // 已存在 admin 账号但角色不正确，自愈为管理员
+            User update = new User();
+            update.setId(exist.getId());
+            update.setRole(1);
+            userMapper.updateById(update);
+            log.info("管理员账号已标记为管理员: admin");
         } else {
             log.info("管理员账号已存在");
         }
